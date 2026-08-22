@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  lixos:
+    image: php:8.2-apache
+    container_name: lixos-proxmox-manager
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    environment:
+      - APACHE_RUN_USER=www-data
+      - APACHE_RUN_GROUP=www-data
+    restart: unless-stopped
+    networks:
+      - proxmox-net
+
+  # Optional: Nginx reverse proxy with SSL
+  nginx:
+    image: nginx:alpine
+    container_name: lixos-nginx
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - lixos
+    restart: unless-stopped
+    networks:
+      - proxmox-net
+
+networks:
+  proxmox-net:
+    external: true
+    name: proxmox-net
